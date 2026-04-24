@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Evaluation Template</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d8;
+  --border2: #ccc9be;
+  --text: #1a1916;
+  --text2: #5a574f;
+  --text3: #9a9790;
+  --accent: #1a1916;
+  --green: #2d6a4f;
+  --green-bg: #d8f3dc;
+  --amber: #7d4e00;
+  --red: #7a2020;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --font-mono: 'DM Mono', monospace;
+  --font-sans: 'DM Sans', sans-serif;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; min-height: 100vh; }
+.shell { max-width: 960px; margin: 0 auto; padding: 32px 24px 80px; }
+.header { margin-bottom: 28px; }
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 32px; height: 32px; background: var(--text); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+.brand-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); font-weight: 500; }
+.header-actions { display: flex; gap: 8px; }
+.btn { font-family: var(--font-sans); font-size: 13px; font-weight: 500; padding: 8px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text2); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.btn:hover { border-color: var(--border2); color: var(--text); }
+.btn-primary { background: var(--text); color: white; border-color: var(--text); }
+.btn-primary:hover { background: #333; color: white; }
+.company-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow); }
+.company-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 16px; align-items: end; }
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); font-weight: 500; }
+.field-input { font-family: var(--font-sans); font-size: 14px; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s; }
+.field-input:focus { border-color: var(--text); background: white; }
+.field-input.ticker { font-family: var(--font-mono); font-size: 15px; font-weight: 500; text-transform: uppercase; }
+.score-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 20px 0; }
+.score-pill { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 8px; text-align: center; cursor: pointer; transition: border-color 0.15s; }
+.score-pill:hover { border-color: var(--border2); }
+.score-pill-cat { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 4px; }
+.score-pill-val { font-family: var(--font-mono); font-size: 17px; font-weight: 500; }
+.s0 { color: var(--text3); }
+.s5,.s4 { color: var(--green); }
+.s3 { color: var(--amber); }
+.s2,.s1 { color: var(--red); }
+.sections { display: none; flex-direction: column; gap: 0; }
+.sections.visible { display: flex; }
+.section-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 10px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; cursor: pointer; user-select: none; transition: background 0.12s; }
+.section-header:hover { background: var(--surface2); }
+.section-header.open { border-bottom: 1px solid var(--border); }
+.section-header-left { display: flex; align-items: center; gap: 12px; }
+.section-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.section-name { font-size: 14px; font-weight: 500; }
+.section-desc { font-size: 11px; color: var(--text3); }
+.section-badge { font-family: var(--font-mono); font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+.section-chevron { color: var(--text3); font-size: 11px; margin-left: 6px; transition: transform 0.2s; display: inline-block; }
+.section-header.open .section-chevron { transform: rotate(180deg); }
+.section-body { display: none; padding: 4px 20px 16px; }
+.section-body.open { display: block; }
+.param-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.param-table th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); font-weight: 500; padding: 0 8px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+.param-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.param-table tr:last-child td { border-bottom: none; }
+.param-table tr:hover td { background: #fafaf8; }
+.param-name { font-size: 13px; font-weight: 500; }
+.param-hint-bm { font-size: 11px; color: var(--text2); line-height: 1.4; }
+.param-input { font-family: var(--font-mono); font-size: 13px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); outline: none; width: 120px; text-align: right; transition: border-color 0.15s; }
+.param-input:focus { border-color: var(--text); background: white; }
+select.param-input { text-align: left; width: 170px; cursor: pointer; }
+.dots { display: flex; gap: 4px; align-items: center; justify-content: center; }
+.dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--border2); background: transparent; flex-shrink: 0; }
+.dot.on { border-color: transparent; }
+.dot.on.c1 { background: #c0392b; }
+.dot.on.c2 { background: #e07020; }
+.dot.on.c3 { background: #c49a00; }
+.dot.on.c4 { background: #3a7d44; }
+.dot.on.c5 { background: #2d6a4f; }
+.dot-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--text3); width: 16px; text-align: center; }
+.na-lbl { font-size: 11px; color: var(--text3); font-style: italic; }
+.overall-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.overall-top { display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: start; margin-bottom: 20px; }
+.overall-num { font-family: var(--font-mono); font-size: 56px; font-weight: 300; line-height: 1; }
+.overall-max { font-size: 20px; color: var(--text3); }
+.overall-verdict { font-size: 15px; font-weight: 500; margin-top: 6px; }
+.v-buy { color: var(--green); }
+.v-watch { color: var(--amber); }
+.v-avoid { color: var(--red); }
+.cat-scores { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; }
+.cs-cell { text-align: center; background: var(--bg); border-radius: var(--radius); padding: 8px 4px; }
+.cs-cat { font-size: 9px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); }
+.cs-val { font-family: var(--font-mono); font-size: 14px; font-weight: 500; margin-top: 2px; }
+.notes-area { font-family: var(--font-sans); font-size: 13px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); outline: none; width: 100%; resize: vertical; min-height: 80px; line-height: 1.6; transition: border-color 0.15s; }
+.notes-area:focus { border-color: var(--text); background: white; }
+.start-msg { text-align: center; padding: 64px 24px; color: var(--text3); }
+.start-msg h3 { font-size: 15px; font-weight: 500; color: var(--text2); margin-bottom: 8px; }
+.start-msg p { font-size: 13px; }
+@media (max-width: 680px) {
+  .company-grid { grid-template-columns: 1fr 1fr; }
+  .score-bar,.cat-scores { grid-template-columns: repeat(4,1fr); }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="white"><path d="M10 2L2 7v6l8 5 8-5V7L10 2zM10 14.5L4 11V8.5l6 3.5 6-3.5V11L10 14.5z"/></svg>
+        </div>
+        <div>
+          <div style="font-size:15px;font-weight:500;">Company Evaluator</div>
+          <div class="brand-label">Fundamental Analysis Template</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="clearAll()">Clear</button>
+        <button class="btn" onclick="window.print()">Print / PDF</button>
+        <button class="btn btn-primary" onclick="exportJSON()">Export JSON</button>
+      </div>
+    </div>
+    <div class="company-card">
+      <div class="company-grid">
+        <div class="field-group">
+          <label class="field-label">Company Name</label>
+          <input class="field-input" id="co-name" placeholder="e.g. Apple Inc." oninput="updateHeader()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Ticker</label>
+          <input class="field-input ticker" id="co-ticker" placeholder="AAPL" maxlength="10" oninput="updateHeader()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Exchange / Sector</label>
+          <input class="field-input" id="co-sector" placeholder="e.g. NASDAQ / Technology">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date</label>
+          <input class="field-input" id="co-date" type="date">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overall -->
+  <div class="overall-card" id="overall-card" style="display:none;">
+    <div class="overall-top">
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">Overall Score</div>
+        <div><span class="overall-num" id="ov-num">—</span><span class="overall-max"> / 5.0</span></div>
+        <div class="overall-verdict" id="ov-verdict"></div>
+      </div>
+      <div>
+        <div class="field-label" style="margin-bottom:8px;">Score by Category</div>
+        <div class="cat-scores" id="cat-scores"></div>
+      </div>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">Investment Thesis / Notes</div>
+      <textarea class="notes-area" id="co-notes" placeholder="Key reasons to buy or avoid, catalysts, price target, risks..."></textarea>
+    </div>
+  </div>
+
+  <!-- Score bar -->
+  <div class="score-bar" id="score-bar" style="display:none;"></div>
+
+  <!-- Sections -->
+  <div class="sections" id="sections"></div>
+
+  <!-- Start message -->
+  <div class="start-msg" id="start-msg">
+    <div style="font-size:28px;margin-bottom:14px;">📋</div>
+    <h3>Enter a company name above to begin</h3>
+    <p>Then work through each category, entering the values you find from financial data sources.</p>
+  </div>
+</div>
+
+<script>
+const SECS = [
+  { id:'val', label:'Valuation', color:'#378ADD', desc:'Is the stock cheap or expensive?',
+    params:[
+      {id:'pe',  name:'P/E Ratio',     unit:'x',  hint:'≤15 great · 15–25 fair · >35 expensive', fn: v=>v<=15?5:v<=20?4:v<=30?3:v<=40?2:1},
+      {id:'fpe', name:'Forward P/E',   unit:'x',  hint:'≤12 great · 12–22 fair · >30 expensive', fn: v=>v<=12?5:v<=18?4:v<=25?3:v<=35?2:1},
+      {id:'pb',  name:'P/B Ratio',     unit:'x',  hint:'<1 deep value · 1–3 value · >6 rich',    fn: v=>v<1?5:v<=2?4:v<=4?3:v<=7?2:1},
+      {id:'ps',  name:'P/S Ratio',     unit:'x',  hint:'<2 cheap · 2–6 fair · >10 pricey',       fn: v=>v<=1?5:v<=3?4:v<=6?3:v<=10?2:1},
+      {id:'eveb',name:'EV/EBITDA',     unit:'x',  hint:'<8 cheap · 8–14 fair · >20 expensive',   fn: v=>v<=6?5:v<=10?4:v<=15?3:v<=22?2:1},
+      {id:'peg', name:'PEG Ratio',     unit:'x',  hint:'<1 undervalued · 1–2 fair · >2 expensive',fn: v=>v<0.8?5:v<=1.2?4:v<=1.8?3:v<=2.5?2:1},
+    ]},
+  { id:'prof', label:'Profitability', color:'#1D9E75', desc:'How efficiently does the company generate profit?',
+    params:[
+      {id:'gm',  name:'Gross Margin',     unit:'%', hint:'SaaS >70% · Retail 25–40% · compare to peers', fn: v=>v>=70?5:v>=50?4:v>=35?3:v>=20?2:1},
+      {id:'om',  name:'Operating Margin', unit:'%', hint:'>20% excellent · 10–20% good · <5% poor',       fn: v=>v>=25?5:v>=15?4:v>=8?3:v>=2?2:1},
+      {id:'npm', name:'Net Margin',        unit:'%', hint:'>15% excellent · 5–15% good · <0% bad',         fn: v=>v>=20?5:v>=12?4:v>=6?3:v>=0?2:1},
+      {id:'roe', name:'ROE',              unit:'%', hint:'>20% excellent · 15–20% good · <10% poor',       fn: v=>v>=25?5:v>=18?4:v>=12?3:v>=6?2:1},
+      {id:'roa', name:'ROA',              unit:'%', hint:'>10% excellent · 5–10% good · <2% poor',         fn: v=>v>=15?5:v>=10?4:v>=5?3:v>=1?2:1},
+      {id:'roic',name:'ROIC',             unit:'%', hint:'>15% excellent (cost of capital ≈ 8–10%)',        fn: v=>v>=20?5:v>=15?4:v>=10?3:v>=5?2:1},
+    ]},
+  { id:'grow', label:'Growth', color:'#BA7517', desc:'Is the business expanding?',
+    params:[
+      {id:'revg', name:'Revenue Growth (YoY)', unit:'%', hint:'>20% high · 8–20% solid · <0% declining', fn: v=>v>=25?5:v>=15?4:v>=8?3:v>=0?2:1},
+      {id:'epsg', name:'EPS Growth (YoY)',     unit:'%', hint:'>20% strong · 10–20% good · <5% slow',    fn: v=>v>=25?5:v>=15?4:v>=8?3:v>=0?2:1},
+      {id:'fcfg', name:'FCF Growth (YoY)',     unit:'%', hint:'>15% strong · 5–15% solid · <0% warning', fn: v=>v>=20?5:v>=12?4:v>=5?3:v>=0?2:1},
+      {id:'tam',  name:'TAM Assessment', unit:'', type:'sel',
+        opts:['','Enormous & Growing (5)','Large & Growing (4)','Moderate (3)','Small / Shrinking (2)','Tiny / Disrupted (1)'],
+        hint:'Total addressable market size and expansion potential',
+        fn: v=>({'Enormous & Growing (5)':5,'Large & Growing (4)':4,'Moderate (3)':3,'Small / Shrinking (2)':2,'Tiny / Disrupted (1)':1}[v]||0)},
+    ]},
+  { id:'hlth', label:'Fin. Health', color:'#D4537E', desc:'Can the company survive a downturn?',
+    params:[
+      {id:'de',  name:'Debt / Equity',       unit:'x',  hint:'<0.5 low · 0.5–1.5 moderate · >2 high risk', fn: v=>v<=0.3?5:v<=0.7?4:v<=1.5?3:v<=2.5?2:1},
+      {id:'cr',  name:'Current Ratio',       unit:'x',  hint:'>2 very safe · 1.2–2 ok · <1 stressed',       fn: v=>v>=2.5?5:v>=1.8?4:v>=1.2?3:v>=1?2:1},
+      {id:'ic',  name:'Interest Coverage',   unit:'x',  hint:'>5x safe · 3–5x ok · <2x danger zone',        fn: v=>v>=10?5:v>=6?4:v>=3?3:v>=1.5?2:1},
+      {id:'ndeb',name:'Net Debt / EBITDA',   unit:'x',  hint:'<0 net cash · 0–2x safe · >4x high risk',     fn: v=>v<0?5:v<=1?4:v<=2.5?3:v<=4?2:1},
+      {id:'altz',name:'Altman Z-Score',      unit:'',   hint:'>2.99 safe zone · 1.81–2.99 grey · <1.81 distress', fn: v=>v>=3.5?5:v>=2.99?4:v>=2?3:v>=1.81?2:1},
+    ]},
+  { id:'cf', label:'Cash Flow', color:'#7F77DD', desc:'Does the company generate real cash?',
+    params:[
+      {id:'ocfm', name:'OCF Margin',       unit:'%', hint:'Operating cash / revenue. >20% excellent', fn: v=>v>=25?5:v>=15?4:v>=8?3:v>=0?2:1},
+      {id:'fcf',  name:'FCF (absolute)',   unit:'$M',hint:'Enter in $M for reference only (not scored)', fn: ()=>0},
+      {id:'fcfy', name:'FCF Yield',        unit:'%', hint:'>5% attractive · 3–5% fair · <2% expensive', fn: v=>v>=7?5:v>=4?4:v>=2?3:v>=0.5?2:1},
+      {id:'capex',name:'CapEx Intensity',  unit:'%', hint:'CapEx / revenue. <5% light · >20% heavy',   fn: v=>v<=3?5:v<=8?4:v<=15?3:v<=25?2:1},
+    ]},
+  { id:'div', label:'Dividends', color:'#888780', desc:'Does the company return cash sustainably?',
+    params:[
+      {id:'dy',  name:'Dividend Yield',       unit:'%', hint:'0% = no dividend · 2–4% attractive · >6% check payout', fn: v=>v===0?0:v>=2&&v<=5?5:v>5&&v<=7?4:v>7?3:v<2?2:1},
+      {id:'pr',  name:'Payout Ratio',         unit:'%', hint:'<40% safe · 40–60% ok · >80% risky',                     fn: v=>v===0?0:v<=40?5:v<=60?4:v<=75?3:v<=90?2:1},
+      {id:'divg',name:'Dividend Growth (5Y)', unit:'%', hint:'>8% excellent · 4–8% solid · <0% cut risk',              fn: v=>v>=10?5:v>=6?4:v>=3?3:v>=0?2:1},
+    ]},
+  { id:'qual', label:'Qualitative', color:'#D85A30', desc:'Competitive position and strategic factors',
+    params:[
+      {id:'moat', name:'Economic Moat',    unit:'', type:'sel', hint:'Durability of competitive advantage',
+        opts:['','Wide moat — highly durable (5)','Solid moat — some durability (4)','Narrow moat — fragile (3)','Minimal moat (2)','No moat — commoditized (1)'],
+        fn: v=>({'Wide moat — highly durable (5)':5,'Solid moat — some durability (4)':4,'Narrow moat — fragile (3)':3,'Minimal moat (2)':2,'No moat — commoditized (1)':1}[v]||0)},
+      {id:'mgmt', name:'Management Quality', unit:'', type:'sel', hint:'Track record, alignment, capital allocation',
+        opts:['','Exceptional — aligned & proven (5)','Good — solid track record (4)','Average — mixed signals (3)','Concerning — red flags (2)','Poor — misaligned (1)'],
+        fn: v=>({'Exceptional — aligned & proven (5)':5,'Good — solid track record (4)':4,'Average — mixed signals (3)':3,'Concerning — red flags (2)':2,'Poor — misaligned (1)':1}[v]||0)},
+      {id:'mpos', name:'Market Position', unit:'', type:'sel', hint:'Industry ranking and competitive dynamics',
+        opts:['','Dominant market leader (5)','Strong #2 or #3 player (4)','Mid-tier player (3)','Follower / challenged (2)','Weak / losing share (1)'],
+        fn: v=>({'Dominant market leader (5)':5,'Strong #2 or #3 player (4)':4,'Mid-tier player (3)':3,'Follower / challenged (2)':2,'Weak / losing share (1)':1}[v]||0)},
+      {id:'bizm', name:'Business Model', unit:'', type:'sel', hint:'Recurring revenue, scalability, pricing power',
+        opts:['','Exceptional — recurring & scalable (5)','Good — predictable revenue (4)','Mixed — some recurring (3)','Mostly transactional (2)','Weak — cyclical/commodity (1)'],
+        fn: v=>({'Exceptional — recurring & scalable (5)':5,'Good — predictable revenue (4)':4,'Mixed — some recurring (3)':3,'Mostly transactional (2)':2,'Weak — cyclical/commodity (1)':1}[v]||0)},
+      {id:'risk', name:'Risk Assessment', unit:'', type:'sel', hint:'Regulatory, competitive, macro, operational risks',
+        opts:['','Very low risk profile (5)','Low risk (4)','Moderate risk (3)','High risk (2)','Very high / existential risk (1)'],
+        fn: v=>({'Very low risk profile (5)':5,'Low risk (4)':4,'Moderate risk (3)':3,'High risk (2)':2,'Very high / existential risk (1)':1}[v]||0)},
+    ]},
+];
+
+const state = {};
+SECS.forEach(s => s.params.forEach(p => { state[p.id] = ''; }));
+
+function build() {
+  // Score bar
+  const sb = document.getElementById('score-bar');
+  sb.innerHTML = SECS.map(s =>
+    `<div class="score-pill" onclick="scrollTo('${s.id}')">
+      <div class="score-pill-cat">${s.label}</div>
+      <div class="score-pill-val s0" id="pv-${s.id}">—</div>
+    </div>`).join('');
+
+  // Cat scores breakdown
+  const cs = document.getElementById('cat-scores');
+  cs.innerHTML = SECS.map(s =>
+    `<div class="cs-cell">
+      <div class="cs-cat">${s.label}</div>
+      <div class="cs-val s0" id="csv-${s.id}">—</div>
+    </div>`).join('');
+
+  // Sections
+  const el = document.getElementById('sections');
+  el.innerHTML = SECS.map(s => `
+    <div class="section-block" id="sec-${s.id}">
+      <div class="section-header" id="sh-${s.id}" onclick="toggle('${s.id}')">
+        <div class="section-header-left">
+          <div class="section-dot" style="background:${s.color}"></div>
+          <div>
+            <div class="section-name">${s.label}</div>
+            <div class="section-desc">${s.desc}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span class="section-badge" id="sbg-${s.id}">—</span>
+          <span class="section-chevron">▼</span>
+        </div>
+      </div>
+      <div class="section-body" id="sb-${s.id}">
+        <table class="param-table">
+          <thead><tr>
+            <th style="width:30%">Parameter</th>
+            <th style="width:30%">Benchmark guide</th>
+            <th style="width:18%;text-align:right">Your value</th>
+            <th style="width:22%;text-align:center">Score (1–5)</th>
+          </tr></thead>
+          <tbody>${s.params.map(p => row(p)).join('')}</tbody>
+        </table>
+      </div>
+    </div>`).join('');
+}
+
+function row(p) {
+  const inp = p.type === 'sel'
+    ? `<select class="param-input" id="i-${p.id}" onchange="inp('${p.id}')">
+        ${p.opts.map(o=>`<option value="${o}">${o||'— select —'}</option>`).join('')}
+       </select>`
+    : `<input class="param-input" id="i-${p.id}" type="text" placeholder="—" oninput="inp('${p.id}')" autocomplete="off">`;
+  return `<tr>
+    <td><div class="param-name">${p.name}${p.unit?` <span style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">(${p.unit})</span>`:''}</div></td>
+    <td><div class="param-hint-bm">${p.hint}</div></td>
+    <td style="text-align:right">${inp}</td>
+    <td><div class="dots" id="d-${p.id}"></div></td>
+  </tr>`;
+}
+
+function inp(id) {
+  const el = document.getElementById(`i-${id}`);
+  state[id] = el.value;
+  recalc();
+}
+
+function recalc() {
+  let totals = [];
+  SECS.forEach(s => {
+    let scores = [];
+    s.params.forEach(p => {
+      const raw = state[p.id];
+      let sc = 0;
+      if (raw !== '' && raw !== undefined) {
+        const v = p.type === 'sel' ? raw : parseFloat(raw);
+        if (p.type === 'sel' ? raw : !isNaN(v)) sc = p.fn(v) || 0;
+      }
+      // render dots
+      const dEl = document.getElementById(`d-${p.id}`);
+      if (!dEl) return;
+      if (sc === 0) { dEl.innerHTML = `<span class="na-lbl">—</span>`; return; }
+      dEl.innerHTML = [1,2,3,4,5].map(i =>
+        `<div class="dot${i<=sc?` on c${sc}`:''}"></div>`).join('') +
+        `<span class="dot-lbl">${sc}</span>`;
+      scores.push(sc);
+    });
+    const avg = scores.length ? +(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : 0;
+    const cls = avg>=4?'s5':avg>=3?'s4':avg>=2?'s3':avg>0?'s2':'s0';
+    const disp = avg > 0 ? avg.toFixed(1) : '—';
+    document.getElementById(`pv-${s.id}`).textContent = disp;
+    document.getElementById(`pv-${s.id}`).className = `score-pill-val ${cls}`;
+    document.getElementById(`sbg-${s.id}`).textContent = disp;
+    document.getElementById(`csv-${s.id}`).textContent = disp;
+    document.getElementById(`csv-${s.id}`).className = `cs-val ${cls}`;
+    if (avg > 0) totals.push(avg);
+  });
+  const overall = totals.length ? +(totals.reduce((a,b)=>a+b,0)/totals.length).toFixed(1) : 0;
+  const ovEl = document.getElementById('ov-num');
+  const ovV = document.getElementById('ov-verdict');
+  if (overall > 0) {
+    ovEl.textContent = overall.toFixed(1);
+    if (overall >= 4.0) { ovV.textContent = 'Strong buy candidate'; ovV.className = 'overall-verdict v-buy'; }
+    else if (overall >= 3.2) { ovV.textContent = 'Worth watching'; ovV.className = 'overall-verdict v-watch'; }
+    else if (overall >= 2.5) { ovV.textContent = 'Proceed with caution'; ovV.className = 'overall-verdict v-watch'; }
+    else { ovV.textContent = 'Likely avoid'; ovV.className = 'overall-verdict v-avoid'; }
+  } else { ovEl.textContent = '—'; ovV.textContent = ''; }
+}
+
+function toggle(id) {
+  const b = document.getElementById(`sb-${id}`);
+  const h = document.getElementById(`sh-${id}`);
+  b.classList.toggle('open'); h.classList.toggle('open');
+}
+
+function scrollTo(id) {
+  const el = document.getElementById(`sec-${id}`);
+  el?.scrollIntoView({behavior:'smooth',block:'start'});
+  const b = document.getElementById(`sb-${id}`);
+  const h = document.getElementById(`sh-${id}`);
+  if (!b.classList.contains('open')) { b.classList.add('open'); h.classList.add('open'); }
+}
+
+function updateHeader() {
+  const has = document.getElementById('co-name').value || document.getElementById('co-ticker').value;
+  document.getElementById('start-msg').style.display = has ? 'none' : 'block';
+  document.getElementById('sections').classList.toggle('visible', !!has);
+  document.getElementById('score-bar').style.display = has ? 'grid' : 'none';
+  document.getElementById('overall-card').style.display = has ? 'block' : 'none';
+}
+
+function clearAll() {
+  if (!confirm('Clear all data?')) return;
+  ['co-name','co-ticker','co-sector','co-notes'].forEach(id => document.getElementById(id).value = '');
+  SECS.forEach(s => s.params.forEach(p => {
+    state[p.id] = '';
+    const el = document.getElementById(`i-${p.id}`);
+    if (el) el.value = '';
+  }));
+  updateHeader(); recalc();
+}
+
+function exportJSON() {
+  const d = {
+    company: {
+      name: document.getElementById('co-name').value,
+      ticker: document.getElementById('co-ticker').value,
+      sector: document.getElementById('co-sector').value,
+      date: document.getElementById('co-date').value,
+      notes: document.getElementById('co-notes').value,
+    },
+    parameters: {...state}
+  };
+  const b = new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = `${d.company.ticker||'company'}_eval_${d.company.date||'draft'}.json`;
+  a.click();
+}
+
+build();
+document.getElementById('co-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('co-name').addEventListener('input', () => {
+  if (document.getElementById('co-name').value.length === 1) toggle('val');
+});
+</script>
+</body>
+</html>
